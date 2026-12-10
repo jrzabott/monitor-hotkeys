@@ -1,0 +1,56 @@
+{
+  "_about": "Lenovo ThinkVision T27p-10, firmware LB1.1. Every number below was verified on the real monitor (see docs/lenovo-t27p-10.md). For another monitor, follow docs/mapping-a-new-monitor.md.",
+
+  "monitor": {
+    "match": "T27p",
+    "settleMs": 400,
+    "retries": 4
+  },
+
+  "controls": {
+    "brightness":      { "vcp": "0x10" },
+    "contrast":        { "vcp": "0x12" },
+    "colorMode":       { "vcp": "0x14", "values": { "sRGB": 1, "Reddish (6500K)": 5, "Neutral": 6, "Bluish": 8, "Custom": 11 },
+                         "readBack": { "1": 6, "5": 5, "6": 1, "8": 8, "11": 2 } },
+    "input":           { "vcp": "0x60" },
+    "overDrive":       { "vcp": "0xE0", "values": { "Off": 0, "Normal": 1, "Extreme": 2 } },
+    "dynamicContrast": { "vcp": "0xEA", "values": { "Off": 0, "On": 1 } }
+  },
+
+  "profiles": {
+    "dev": {
+      "about": "Long coding and reading sessions: dimmer, steady brightness.",
+      "steps": [
+        { "vcp": "0xEA", "value": 0,  "why": "Dynamic Contrast off first: while on, the monitor ignores color mode changes" },
+        { "vcp": "0x14", "value": 5,  "why": "Reddish = 6500K white. sRGB would lock brightness at 85" },
+        { "vcp": "0xE0", "value": 1,  "why": "Over Drive Normal" },
+        { "vcp": "0x10", "value": 35, "why": "Brightness 35 of 100" },
+        { "vcp": "0x12", "value": 85, "why": "Contrast 85 of 100" }
+      ]
+    },
+    "game": {
+      "about": "Games and video: brighter, fastest pixel response.",
+      "steps": [
+        { "vcp": "0xEA", "value": 0,  "why": "Dynamic Contrast off" },
+        { "vcp": "0x14", "value": 5,  "why": "Reddish = 6500K white" },
+        { "vcp": "0xE0", "value": 2,  "why": "Over Drive Extreme. Lenovo warns it can show halos: drop to 1 if you see them" },
+        { "vcp": "0x10", "value": 70, "why": "Brightness 70 of 100" },
+        { "vcp": "0x12", "value": 85, "why": "Contrast 85 of 100" }
+      ]
+    }
+  },
+
+  "inputs": {
+    "dp":   15,
+    "hdmi": 17,
+    "usbc": 19
+  },
+
+  "hotkeys": [
+    { "keys": "Ctrl+Alt+F9",  "action": "profile", "target": "dev"  },
+    { "keys": "Ctrl+Alt+F10", "action": "profile", "target": "game" },
+    { "keys": "Ctrl+Alt+1",   "action": "input",   "target": "dp"   },
+    { "keys": "Ctrl+Alt+2",   "action": "input",   "target": "hdmi" },
+    { "keys": "Ctrl+Alt+3",   "action": "input",   "target": "usbc" }
+  ]
+}
